@@ -1,0 +1,18 @@
+#!name=Siri GPT-6.3 Astra
+#!desc=Siri 问答、撰写、视觉、账号显示和生图。请在 Clash 模块参数填写 OpenAIKey。调用 OpenAI API 会计费。
+#!author=baby (Yu9191) · Clash adaptation
+#!arguments=OpenAIKey:""
+#!arguments-desc=OpenAIKey: OpenAI API Key
+
+[Script]
+SiriLLM.request = type=http-request, pattern=^https:\/\/prod-yabuli\.qianwen\.com\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$, requires-body=true, max-size=4194304, timeout=120, script-path=https://raw.githubusercontent.com/chenghaohu730-dot/siri-llm-clash/0039149142ff8f0c1664a9566480138582ea2577/SiriLLM.request.js, argument=OpenAIKey="{{{OpenAIKey}}}"
+SiriLLM.account = type=http-request, pattern=^https:\/\/oauth2-open\.qianwen\.com\/gateway\/oauth2\/me(?:\?.*)?$, timeout=30, script-path=https://raw.githubusercontent.com/chenghaohu730-dot/siri-llm-clash/0039149142ff8f0c1664a9566480138582ea2577/SiriLLM.account.js, argument=OpenAIKey="{{{OpenAIKey}}}"
+SiriLLM.image = type=http-request, pattern=^https:\/\/yabuli-sh-prod\.oss-cn-shanghai\.aliyuncs\.com\/yabuli\/image-generation\/prod\/final\/siri-llm\/[0-9a-f]+\.(?:png|jpg|webp)(?:\?.*)?$, binary-body-mode=true, timeout=30, script-path=https://raw.githubusercontent.com/chenghaohu730-dot/siri-llm-clash/0039149142ff8f0c1664a9566480138582ea2577/SiriLLM.image.js
+SiriLLM.web = type=http-request, pattern=^https:\/\/oauth2-open\.qianwen\.com(?:\/gateway\/oauth\/banned(?:\?.*)?|\/siri-llm\/.*)$, requires-body=true, max-size=262144, timeout=70, script-path=https://raw.githubusercontent.com/chenghaohu730-dot/siri-llm-clash/0039149142ff8f0c1664a9566480138582ea2577/SiriLLM.web.js, argument=OpenAIKey="{{{OpenAIKey}}}"
+SiriLLM.panel = type=generic, timeout=30, script-path=https://raw.githubusercontent.com/chenghaohu730-dot/siri-llm-clash/0039149142ff8f0c1664a9566480138582ea2577/SiriLLM.panel.js, argument=OpenAIKey="{{{OpenAIKey}}}"
+
+[Panel]
+SiriLLM = script-name=SiriLLM.panel, title="Siri 大模型", content="点面板上的刷新按钮，测试模型是否连通", style=info, update-interval=3600
+
+[MITM]
+hostname = %APPEND% prod-yabuli.qianwen.com, oauth2-open.qianwen.com, yabuli-sh-prod.oss-cn-shanghai.aliyuncs.com
